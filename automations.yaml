@@ -506,3 +506,20 @@
       title: Docker Updates Available
       message: '{{ update_check.stdout }}'
   mode: single
+- id: '1789500000001'
+  alias: Backup Stale Alert
+  description: Daily host-cron backup freshness check; notifies if any backup is stale
+  triggers:
+  - trigger: time
+    at: "08:45:00"
+  conditions: []
+  actions:
+  - action: shell_command.check_backup_status
+    response_variable: backup_check
+  - condition: template
+    value_template: "{{ 'stale' in (backup_check.stdout | lower) }}"
+  - action: notify.mobile_app_chris_iphone
+    data:
+      title: Backups Stale
+      message: '{{ backup_check.stdout }}'
+  mode: single

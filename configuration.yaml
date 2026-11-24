@@ -36,3 +36,4 @@ recorder:
 
 shell_command:
   check_docker_updates: "cat /config/docker_updates_status.txt"
+  check_backup_status: "cat /config/backup_status.txt"
