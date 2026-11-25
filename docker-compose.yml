@@ -6,6 +6,8 @@ services:
     container_name: home-assistant
     privileged: true
     network_mode: host
+    devices:
+      - /dev/serial/by-id/usb-Nabu_Casa_ZBT-2_94A990D074FC-if00:/dev/zigbee
     restart: unless-stopped
     environment:
       - TZ=America/Denver
@@ -36,6 +38,6 @@ services:
     restart: unless-stopped
     network_mode: host
     devices:
-      - /dev/ttyACM0:/dev/zwave
+      - /dev/serial/by-id/usb-Nabu_Casa_ZWA-2_9070690C5844-if00:/dev/zwave
     volumes:
       - /srv/home-assistant/zwave-data:/usr/src/app/store
