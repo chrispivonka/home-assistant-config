@@ -14,15 +14,6 @@ automation: !include automations.yaml
 script: !include scripts.yaml
 scene: !include scenes.yaml
 
-http:
-  server_port: 8123
-  use_x_forwarded_for: true
-  trusted_proxies:
-    - 127.0.0.1
-    - ::1
-  ip_ban_enabled: true
-  login_attempts_threshold: 5
-
 bluetooth:
 
 recorder:
@@ -34,6 +25,19 @@ recorder:
       - sensor.*_signal_strength
       - sensor.*_rssi
 
-shell_command:
-  check_docker_updates: "cat /config/docker_updates_status.txt"
-  check_backup_status: "cat /config/backup_status.txt"
+
+# Host status files written by cron scripts on the docker host (see /srv/backups/bin/health-check.py,
+# /home/chris/docker-update-check.sh, /srv/backups/bin/backup-check.sh)
+command_line:
+  - sensor:
+      name: Host container health
+      command: "cat /config/container_health.txt"
+      scan_interval: 120
+  - sensor:
+      name: Host docker updates
+      command: "cat /config/docker_updates_status.txt"
+      scan_interval: 600
+  - sensor:
+      name: Host backup status
+      command: "cat /config/backup_status.txt"
+      scan_interval: 600

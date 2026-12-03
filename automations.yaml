@@ -486,40 +486,68 @@
       message: Water level looks low. Pump power draw has been elevated for 5+ minutes,
         suggesting it is running dry. Time for a refill.
   mode: single
-- id: '1789500000000'
-  alias: Docker Updates Available Alert
-  description: Reads the weekly host-cron update check and notifies if anything is behind
+- id: '1789500000002'
+  alias: Host Status Alert (containers, updates, backups)
+  description: Pushes when the host health/update/backup status files report a problem, and again when it clears
   triggers:
-  - trigger: time
-    at: "09:05:00"
+  - trigger: state
+    entity_id:
+    - sensor.host_container_health
+    - sensor.host_docker_updates
+    - sensor.host_backup_status
   conditions:
-  - condition: time
-    weekday:
-    - sun
-  actions:
-  - action: shell_command.check_docker_updates
-    response_variable: update_check
   - condition: template
-    value_template: "{{ 'available' in (update_check.stdout | lower) }}"
-  - action: notify.mobile_app_chris_iphone
-    data:
-      title: Docker Updates Available
-      message: '{{ update_check.stdout }}'
-  mode: single
-- id: '1789500000001'
-  alias: Backup Stale Alert
-  description: Daily host-cron backup freshness check; notifies if any backup is stale
+    value_template: "{{ trigger.to_state.state not in ['unavailable', 'unknown'] and trigger.from_state.state not in ['unavailable', 'unknown'] or trigger.from_state.state in ['unavailable', 'unknown'] and (trigger.to_state.state | lower) is search('problem|available|stale') }}"
+  actions:
+  - variables:
+      now_bad: "{{ (trigger.to_state.state | lower) is search('problem|updates available|stale') }}"
+      was_bad: "{{ (trigger.from_state.state | lower) is search('problem|updates available|stale') }}"
+      label: "{{ trigger.to_state.name }}"
+  - choose:
+    - conditions: "{{ now_bad }}"
+      sequence:
+      - action: notify.mobile_app_chris_iphone
+        data:
+          title: "Home server: {{ label }}"
+          message: "{{ trigger.to_state.state }}"
+          data:
+            tag: "host-status-{{ trigger.entity_id }}"
+    - conditions: "{{ was_bad and not now_bad }}"
+      sequence:
+      - action: notify.mobile_app_chris_iphone
+        data:
+          title: "Home server: {{ label }} resolved"
+          message: "{{ trigger.to_state.state }}"
+          data:
+            tag: "host-status-{{ trigger.entity_id }}"
+  mode: queued
+- id: '1789500000003'
+  alias: Network Dependency Down (Thread border routers, hubs, Pi, router)
+  description: Pushes when a Thread border router or key hub stops answering ping. Border routers alert after 3 min, others after 5.
   triggers:
-  - trigger: time
-    at: "08:45:00"
-  conditions: []
+  - trigger: state
+    entity_id:
+    - binary_sensor.thread_border_router_living_room_apple_tv
+    - binary_sensor.thread_border_router_master_bathroom_homepod
+    to: 'off'
+    for: '00:03:00'
+    id: border
+  - trigger: state
+    entity_id:
+    - binary_sensor.hue_bridge_reachable
+    - binary_sensor.starling_hub_reachable
+    - binary_sensor.magicmirror_pi_reachable
+    - binary_sensor.router_reachable
+    to: 'off'
+    for: '00:05:00'
+    id: other
   actions:
-  - action: shell_command.check_backup_status
-    response_variable: backup_check
-  - condition: template
-    value_template: "{{ 'stale' in (backup_check.stdout | lower) }}"
   - action: notify.mobile_app_chris_iphone
     data:
-      title: Backups Stale
-      message: '{{ backup_check.stdout }}'
-  mode: single
+      title: "{{ 'Thread border router offline' if trigger.id == 'border' else 'Device offline' }}"
+      message: >-
+        {{ trigger.to_state.name }} has not answered ping for
+        {{ '3' if trigger.id == 'border' else '5' }}+ minutes.{{ ' Matter/Thread devices may drop; the fix is a simultaneous power-cycle of all border routers.' if trigger.id == 'border' else '' }}
+      data:
+        tag: "net-down-{{ trigger.entity_id }}"
+  mode: queued
