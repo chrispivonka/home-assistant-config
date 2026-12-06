@@ -1,0 +1,43 @@
+
+# Loads default set of integrations. Do not remove.
+default_config:
+
+homeassistant:
+  external_url: "https://home-assistant.local"
+  internal_url: "https://home-assistant.local"
+
+# Load frontend themes from the themes folder
+frontend:
+  themes: !include_dir_merge_named themes
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+bluetooth:
+
+recorder:
+  purge_keep_days: 10
+  exclude:
+    domains:
+      - update
+    entity_globs:
+      - sensor.*_signal_strength
+      - sensor.*_rssi
+
+
+# Host status files written by cron scripts on the docker host (see /srv/backups/bin/health-check.py,
+# /home/chris/docker-update-check.sh, /srv/backups/bin/backup-check.sh)
+command_line:
+  - sensor:
+      name: Host container health
+      command: "cat /config/container_health.txt"
+      scan_interval: 120
+  - sensor:
+      name: Host docker updates
+      command: "cat /config/docker_updates_status.txt"
+      scan_interval: 600
+  - sensor:
+      name: Host backup status
+      command: "cat /config/backup_status.txt"
+      scan_interval: 600

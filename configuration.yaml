@@ -41,3 +41,21 @@ command_line:
       name: Host backup status
       command: "cat /config/backup_status.txt"
       scan_interval: 600
+
+# List of unavailable devices, used by the "Device Offline Alert" automation to alert on each NEW offline device.
+template:
+  - sensor:
+      - name: Unavailable devices
+        unique_id: unavailable_devices
+        icon: mdi:lan-disconnect
+        state: >-
+          {{ states | selectattr('domain','in',['binary_sensor','light','switch','lock','climate','cover','media_player'])
+             | selectattr('state','eq','unavailable')
+             | rejectattr('entity_id','search','iphone|living_room_camera|office_camera|master_bedroom_camera')
+             | list | count }}
+        attributes:
+          entities: >-
+            {{ states | selectattr('domain','in',['binary_sensor','light','switch','lock','climate','cover','media_player'])
+               | selectattr('state','eq','unavailable')
+               | rejectattr('entity_id','search','iphone|living_room_camera|office_camera|master_bedroom_camera')
+               | map(attribute='entity_id') | list }}

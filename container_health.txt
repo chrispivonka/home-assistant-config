@@ -1,1 +1,1 @@
-Containers OK (17 running) (checked 2026-12-05 04:15)
+PROBLEM: thread route missing (no border router reachable) (checked 2026-12-06 04:15)
