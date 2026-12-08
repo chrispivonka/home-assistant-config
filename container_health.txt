@@ -1,1 +1,1 @@
-PROBLEM: thread route missing (no border router reachable) (checked 2026-12-07 04:15)
+PROBLEM: thread route missing (no border router reachable) (checked 2026-12-08 04:15)
