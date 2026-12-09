@@ -1,1 +1,1 @@
-PROBLEM: thread route missing (no border router reachable) (checked 2026-12-08 04:15)
+Containers OK (17 running) (checked 2026-12-09 04:15)
