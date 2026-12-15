@@ -1,1 +1,1 @@
-Backups OK (checked 2026-12-11 08:30)
+STALE backups: ha-config-sync (none found) (checked 2026-12-15 08:30)
