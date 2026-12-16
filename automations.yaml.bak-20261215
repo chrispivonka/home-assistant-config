@@ -1,0 +1,1100 @@
+- id: master_closet_lights_on
+  alias: Master Closet - Turn on lights on motion
+  description: Only acts when the room is dark, so it never changes lights you already set. Day 100%, sunset to
+    21:30 70% warm, 21:30 to sunrise 5%.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.hue_motion_sensor_1_motion
+    to: 'on'
+  conditions:
+  - condition: state
+    entity_id:
+    - light.master_closet
+    state: 'off'
+  actions:
+  - choose:
+    - conditions:
+      - condition: or
+        conditions:
+        - condition: time
+          after: '21:30:00'
+        - condition: sun
+          before: sunrise
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.master_closet
+        data:
+          brightness_pct: 5
+          color_temp_kelvin: 2200
+    - conditions:
+      - condition: sun
+        after: sunset
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.master_closet
+        data:
+          brightness_pct: 70
+          color_temp_kelvin: 2700
+    default:
+    - action: light.turn_on
+      target:
+        entity_id: light.master_closet
+      data:
+        brightness_pct: 100
+        color_temp_kelvin: 4000
+  mode: single
+- id: master_closet_lights_off
+  alias: Master Closet - Turn off lights after no motion
+  description: Turns the room off 5 min after the sensor clears. The 15-min trigger is only a safety net and never
+    fires while someone is detected.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.hue_motion_sensor_1_motion
+    to: 'off'
+    for:
+      minutes: 5
+  - trigger: state
+    entity_id: light.master_closet
+    to: 'on'
+    for:
+      minutes: 15
+  conditions:
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: binary_sensor.hue_motion_sensor_1_motion
+      state: 'on'
+  actions:
+  - action: light.turn_off
+    target:
+      entity_id:
+      - light.master_closet
+  mode: single
+- id: guest_bedroom_lights_on
+  alias: Guest Bedroom - Turn on lights on motion
+  description: Only acts when the room is dark, so it never changes lights you already set. Day 100%, sunset to
+    21:30 70% warm, 21:30 to sunrise only light.bed_lightstrip at 1%.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.eve_motion_20eby9901_occupancy
+    to: 'on'
+  - trigger: state
+    entity_id: binary_sensor.guest_occupancy
+    to: 'on'
+  conditions:
+  - condition: state
+    entity_id:
+    - light.guest_bedroom
+    - light.bed_lightstrip
+    state: 'off'
+  actions:
+  - choose:
+    - conditions:
+      - condition: or
+        conditions:
+        - condition: time
+          after: '21:30:00'
+        - condition: sun
+          before: sunrise
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.bed_lightstrip
+        data:
+          brightness_pct: 1
+          color_temp_kelvin: 2000
+    - conditions:
+      - condition: sun
+        after: sunset
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.guest_bedroom
+        data:
+          brightness_pct: 70
+          color_temp_kelvin: 2700
+    default:
+    - action: light.turn_on
+      target:
+        entity_id: light.guest_bedroom
+      data:
+        brightness_pct: 100
+        color_temp_kelvin: 4000
+  mode: single
+- id: guest_bedroom_lights_off
+  alias: Guest Bedroom - Turn off lights after no motion
+  description: Turns the room off 5 min after the sensor clears. The 15-min trigger is only a safety net and never
+    fires while someone is detected.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.eve_motion_20eby9901_occupancy
+    to: 'off'
+    for:
+      minutes: 5
+  - trigger: state
+    entity_id: binary_sensor.guest_occupancy
+    to: 'off'
+    for:
+      minutes: 5
+  - trigger: state
+    entity_id: light.guest_bedroom
+    to: 'on'
+    for:
+      minutes: 15
+  - trigger: state
+    entity_id: light.bed_lightstrip
+    to: 'on'
+    for:
+      minutes: 15
+  conditions:
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: binary_sensor.eve_motion_20eby9901_occupancy
+      state: 'on'
+    - condition: state
+      entity_id: binary_sensor.guest_occupancy
+      state: 'on'
+  actions:
+  - action: light.turn_off
+    target:
+      entity_id:
+      - light.guest_bedroom
+      - light.bed_lightstrip
+  mode: single
+- id: guest_bathroom_lights_on
+  alias: Guest Bathroom - Turn on lights on motion
+  description: Only acts when the room is dark, so it never changes lights you already set. Day 100%, sunset to
+    21:30 70% warm, 21:30 to sunrise 5%.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.eve_motion_20eby9901_occupancy_3
+    to: 'on'
+  conditions:
+  - condition: state
+    entity_id:
+    - light.guest_bathroom
+    state: 'off'
+  actions:
+  - choose:
+    - conditions:
+      - condition: or
+        conditions:
+        - condition: time
+          after: '21:30:00'
+        - condition: sun
+          before: sunrise
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.guest_bathroom
+        data:
+          brightness_pct: 5
+          color_temp_kelvin: 2200
+    - conditions:
+      - condition: sun
+        after: sunset
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.guest_bathroom
+        data:
+          brightness_pct: 70
+          color_temp_kelvin: 2700
+    default:
+    - action: light.turn_on
+      target:
+        entity_id: light.guest_bathroom
+      data:
+        brightness_pct: 100
+        color_temp_kelvin: 4000
+  mode: single
+- id: guest_bathroom_lights_off
+  alias: Guest Bathroom - Turn off lights after no motion
+  description: Turns the room off 5 min after the sensor clears. The 15-min trigger is only a safety net and never
+    fires while someone is detected.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.eve_motion_20eby9901_occupancy_3
+    to: 'off'
+    for:
+      minutes: 5
+  - trigger: state
+    entity_id: light.guest_bathroom
+    to: 'on'
+    for:
+      minutes: 15
+  conditions:
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: binary_sensor.eve_motion_20eby9901_occupancy_3
+      state: 'on'
+  actions:
+  - action: light.turn_off
+    target:
+      entity_id:
+      - light.guest_bathroom
+  mode: single
+- id: office_lights_on
+  alias: Office - Turn on lights on motion
+  description: Only acts when the room is dark, so it never changes lights you already set. Day 100%, sunset to
+    21:30 70% warm, 21:30 to sunrise 10%.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.presence_multi_sensor_fp300_occupancy
+    to: 'on'
+  conditions:
+  - condition: state
+    entity_id:
+    - light.office
+    state: 'off'
+  actions:
+  - choose:
+    - conditions:
+      - condition: or
+        conditions:
+        - condition: time
+          after: '21:30:00'
+        - condition: sun
+          before: sunrise
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.office
+        data:
+          brightness_pct: 10
+          color_temp_kelvin: 2200
+    - conditions:
+      - condition: sun
+        after: sunset
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.office
+        data:
+          brightness_pct: 70
+          color_temp_kelvin: 2700
+    default:
+    - action: light.turn_on
+      target:
+        entity_id: light.office
+      data:
+        brightness_pct: 100
+        color_temp_kelvin: 4000
+  mode: single
+- id: office_lights_off
+  alias: Office - Turn off lights after no motion
+  description: Turns the room off 5 min after the sensor clears. The 15-min trigger is only a safety net and never
+    fires while someone is detected.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.presence_multi_sensor_fp300_occupancy
+    to: 'off'
+    for:
+      minutes: 5
+  - trigger: state
+    entity_id: light.office
+    to: 'on'
+    for:
+      minutes: 15
+  conditions:
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: binary_sensor.presence_multi_sensor_fp300_occupancy
+      state: 'on'
+  actions:
+  - action: light.turn_off
+    target:
+      entity_id:
+      - light.office
+  mode: single
+- id: master_bathroom_lights_on
+  alias: Master Bathroom - Turn on lights on motion
+  description: Only acts when the room is dark, so it never changes lights you already set. Day 100%, sunset to
+    21:30 70% warm, 21:30 to sunrise 5%.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.presence_multi_sensor_fp300_occupancy_2
+    to: 'on'
+  conditions:
+  - condition: state
+    entity_id:
+    - light.master_bathroom
+    state: 'off'
+  actions:
+  - choose:
+    - conditions:
+      - condition: or
+        conditions:
+        - condition: time
+          after: '21:30:00'
+        - condition: sun
+          before: sunrise
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.master_bathroom
+        data:
+          brightness_pct: 5
+          color_temp_kelvin: 2200
+    - conditions:
+      - condition: sun
+        after: sunset
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.master_bathroom
+        data:
+          brightness_pct: 70
+          color_temp_kelvin: 2700
+    default:
+    - action: light.turn_on
+      target:
+        entity_id: light.master_bathroom
+      data:
+        brightness_pct: 100
+        color_temp_kelvin: 4000
+  mode: single
+- id: master_bathroom_lights_off
+  alias: Master Bathroom - Turn off lights after no motion
+  description: Turns the room off 5 min after the sensor clears. The 15-min trigger is only a safety net and never
+    fires while someone is detected.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.presence_multi_sensor_fp300_occupancy_2
+    to: 'off'
+    for:
+      minutes: 5
+  - trigger: state
+    entity_id: light.master_bathroom
+    to: 'on'
+    for:
+      minutes: 15
+  conditions:
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: binary_sensor.presence_multi_sensor_fp300_occupancy_2
+      state: 'on'
+  actions:
+  - action: light.turn_off
+    target:
+      entity_id:
+      - light.master_bathroom
+  mode: single
+- id: living_room_lights_on
+  alias: Living Room - Turn on lights on motion
+  description: Only acts when the room is dark, so it never changes lights you already set. Day 100%, sunset to
+    21:30 70% warm, 21:30 to sunrise 10%.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.my_ecobee_occupancy
+    to: 'on'
+  conditions:
+  - condition: state
+    entity_id:
+    - light.living_room
+    state: 'off'
+  actions:
+  - choose:
+    - conditions:
+      - condition: or
+        conditions:
+        - condition: time
+          after: '21:30:00'
+        - condition: sun
+          before: sunrise
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.living_room
+        data:
+          brightness_pct: 10
+          color_temp_kelvin: 2200
+    - conditions:
+      - condition: sun
+        after: sunset
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.living_room
+        data:
+          brightness_pct: 70
+          color_temp_kelvin: 2700
+    default:
+    - action: light.turn_on
+      target:
+        entity_id: light.living_room
+      data:
+        brightness_pct: 100
+        color_temp_kelvin: 4000
+  mode: single
+- id: living_room_lights_off
+  alias: Living Room - Turn off lights after no motion
+  description: Turns the room off 5 min after the sensor clears. The 15-min trigger is only a safety net and never
+    fires while someone is detected.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.my_ecobee_occupancy
+    to: 'off'
+    for:
+      minutes: 5
+  - trigger: state
+    entity_id: light.living_room
+    to: 'on'
+    for:
+      minutes: 15
+  conditions:
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: binary_sensor.my_ecobee_occupancy
+      state: 'on'
+  actions:
+  - action: light.turn_off
+    target:
+      entity_id:
+      - light.living_room
+  mode: single
+- id: master_bedroom_lights_on
+  alias: Master Bedroom - Turn on lights on motion
+  description: Only acts when the room is dark, so it never changes lights you already set. Day 100%, sunset to
+    22:00 70% warm, 22:00 to sunrise only light.bed at 1%.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.bedroom_occupancy
+    to: 'on'
+  conditions:
+  - condition: state
+    entity_id:
+    - light.master_bedroom
+    state: 'off'
+  actions:
+  - choose:
+    - conditions:
+      - condition: or
+        conditions:
+        - condition: time
+          after: '22:00:00'
+        - condition: sun
+          before: sunrise
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.bed
+        data:
+          brightness_pct: 1
+          color_temp_kelvin: 2000
+    - conditions:
+      - condition: sun
+        after: sunset
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.master_bedroom
+        data:
+          brightness_pct: 70
+          color_temp_kelvin: 2700
+    default:
+    - action: light.turn_on
+      target:
+        entity_id: light.master_bedroom
+      data:
+        brightness_pct: 100
+        color_temp_kelvin: 4000
+  mode: single
+- id: master_bedroom_lights_off
+  alias: Master Bedroom - Turn off lights after no motion
+  description: Turns the room off 5 min after the sensor clears. The 15-min trigger is only a safety net and never
+    fires while someone is detected.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.bedroom_occupancy
+    to: 'off'
+    for:
+      minutes: 5
+  - trigger: state
+    entity_id: light.master_bedroom
+    to: 'on'
+    for:
+      minutes: 15
+  conditions:
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: binary_sensor.bedroom_occupancy
+      state: 'on'
+  actions:
+  - action: light.turn_off
+    target:
+      entity_id:
+      - light.master_bedroom
+  mode: single
+- id: master_bedroom_night_bed_strip_off
+  alias: Master Bedroom - Turn off night bed strip when still
+  description: At night the ecobee occupancy stays on as long as anyone is in bed, so the 1% bed strip would stay
+    on. Turn it off 5 min after the last motion, unless someone turned it up above night-light level.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.bedroom_motion
+    to: 'off'
+    for:
+      minutes: 5
+  - trigger: state
+    entity_id: light.bed
+    to: 'on'
+    for:
+      minutes: 10
+  conditions:
+  - condition: or
+    conditions:
+    - condition: time
+      after: '22:00:00'
+    - condition: sun
+      before: sunrise
+  - condition: state
+    entity_id: binary_sensor.bedroom_motion
+    state: 'off'
+  - condition: state
+    entity_id:
+    - light.ceiling_light_window
+    - light.ceiling_light_closet
+    - light.master_bedroom_hallway
+    state: 'off'
+  - condition: template
+    value_template: '{{ is_state(''light.bed'',''on'') and (state_attr(''light.bed'',''brightness'') | int(255))
+      <= 20 }}'
+  actions:
+  - action: light.turn_off
+    target:
+      entity_id: light.bed
+  mode: single
+- id: kitchen_lights_on
+  alias: Kitchen - Turn on lights on motion
+  description: Only acts when the room is dark, so it never changes lights you already set. Day 100%, sunset to
+    21:30 70% warm, 21:30 to sunrise 10%.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.kitchen_dining_presence_sensor_presence_sensor_1
+    to: 'on'
+  - trigger: state
+    entity_id: binary_sensor.kitchen_dining_presence_sensor_presence_sensor_2
+    to: 'on'
+  conditions:
+  - condition: state
+    entity_id:
+    - light.kitchen
+    state: 'off'
+  actions:
+  - choose:
+    - conditions:
+      - condition: or
+        conditions:
+        - condition: time
+          after: '21:30:00'
+        - condition: sun
+          before: sunrise
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.kitchen
+        data:
+          brightness_pct: 10
+          color_temp_kelvin: 2200
+    - conditions:
+      - condition: sun
+        after: sunset
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.kitchen
+        data:
+          brightness_pct: 70
+          color_temp_kelvin: 2700
+    default:
+    - action: light.turn_on
+      target:
+        entity_id: light.kitchen
+      data:
+        brightness_pct: 100
+        color_temp_kelvin: 4000
+  mode: single
+- id: kitchen_lights_off
+  alias: Kitchen - Turn off lights after no motion
+  description: Turns the room off 5 min after the sensor clears. The 15-min trigger is only a safety net and never
+    fires while someone is detected.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.kitchen_dining_presence_sensor_presence_sensor_1
+    to: 'off'
+    for:
+      minutes: 5
+  - trigger: state
+    entity_id: binary_sensor.kitchen_dining_presence_sensor_presence_sensor_2
+    to: 'off'
+    for:
+      minutes: 5
+  - trigger: state
+    entity_id: light.kitchen
+    to: 'on'
+    for:
+      minutes: 15
+  conditions:
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: binary_sensor.kitchen_dining_presence_sensor_presence_sensor_1
+      state: 'on'
+    - condition: state
+      entity_id: binary_sensor.kitchen_dining_presence_sensor_presence_sensor_2
+      state: 'on'
+  actions:
+  - action: light.turn_off
+    target:
+      entity_id:
+      - light.kitchen
+  mode: single
+- id: '1788381318253'
+  alias: Low Battery Alert
+  description: Pushes when a battery first drops below 20%, plus a weekly Saturday 10:00 reminder while any stay
+    low.
+  triggers:
+  - trigger: template
+    value_template: '{% set ns = namespace(low=[]) %}{% for s in states.sensor %}{% if s.attributes.device_class
+      is defined and s.attributes.device_class == ''battery'' and s.state not in [''unknown'',''unavailable''] and
+      s.state | float(100) < 20 %}{% set ns.low = ns.low + [s.name] %}{% endif %}{% endfor %}{{ ns.low | count >
+      0 }}'
+    id: new_low
+  - trigger: time
+    at: '10:00:00'
+    id: weekly
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.id != ''weekly'' or now().weekday() == 5 }}'
+  - condition: template
+    value_template: '{% set ns = namespace(low=[]) %}{% for s in states.sensor %}{% if s.attributes.device_class
+      is defined and s.attributes.device_class == ''battery'' and s.state not in [''unknown'',''unavailable''] and
+      s.state | float(100) < 20 %}{% set ns.low = ns.low + [s.name] %}{% endif %}{% endfor %}{{ ns.low | count >
+      0 }}'
+  actions:
+  - action: notify.mobile_app_chris_iphone
+    metadata: {}
+    data:
+      message: '{% set ns = namespace(low=[]) %}{% for s in states.sensor %}{% if s.attributes.device_class is defined
+        and s.attributes.device_class == ''battery'' and s.state not in [''unknown'',''unavailable''] and s.state
+        | float(100) < 20 %}{% set ns.low = ns.low + [s.name] %}{% endif %}{% endfor %}{{ ns.low | join('', '')
+        }} low on battery.'
+      title: Low Battery Alert
+  mode: single
+- id: '1788390482588'
+  alias: Device Offline Alert
+  description: Pushes when a new device has been offline 15+ min (uses sensor.unavailable_devices), and again when
+    it comes back.
+  triggers:
+  - trigger: state
+    entity_id: sensor.unavailable_devices
+    attribute: entities
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.from_state is not none and trigger.from_state.state not in [''unknown'',''unavailable'']
+      }}'
+  actions:
+  - variables:
+      new_off: '{{ (trigger.to_state.attributes.entities or []) | reject(''in'', trigger.from_state.attributes.entities
+        or []) | list }}'
+  - condition: template
+    value_template: '{{ new_off | count > 0 }}'
+  - delay:
+      minutes: 15
+  - variables:
+      still_off: '{{ new_off | select(''is_state'',''unavailable'') | list }}'
+  - condition: template
+    value_template: '{{ still_off | count > 0 }}'
+  - action: notify.mobile_app_chris_iphone
+    data:
+      title: Device Offline
+      message: '{{ still_off | map(''state_attr'',''friendly_name'') | join('', '') }} offline for 15+ minutes.'
+  mode: parallel
+- id: '1788390521607'
+  alias: Backup Failed Alert
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id: event.backup_automatic_backup
+    attribute: event_type
+    to: failed
+  conditions: []
+  actions:
+  - action: notify.mobile_app_chris_iphone
+    data:
+      title: Backup Failed
+      message: The automatic Home Assistant backup failed. Check Settings > System > Backups.
+  mode: single
+- id: '1788390566691'
+  alias: Doorbell Notifications
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id: event.doorbell
+    id: ring
+  - trigger: state
+    entity_id: binary_sensor.doorbell_person
+    to: 'on'
+    id: person
+  conditions: []
+  actions:
+  - repeat:
+      for_each:
+      - mobile_app_chris_iphone
+      - mobile_app_jacquelyns_iphone
+      sequence:
+      - action: notify.{{ repeat.item }}
+        data:
+          title: '{{ ''Doorbell'' if trigger.id == ''ring'' else ''Person at Door'' }}'
+          message: '{{ ''Someone rang the doorbell.'' if trigger.id == ''ring'' else ''Person detected at the front
+            door.'' }}'
+          data:
+            image: /api/camera_proxy/camera.doorbell
+  mode: queued
+  max: 10
+- id: '1788390608848'
+  alias: Away - Turn off lights when everyone leaves
+  description: '10 min after Chris and Jackie are both away, turn off every light that is on (except the printer
+    chamber light and the ZWA-2 LED) and say which ones. Safety check: if any indoor presence sensor still detects
+    someone, it only asks first, with a "Turn them off" button.'
+  triggers:
+  - trigger: state
+    entity_id:
+    - person.chris
+    - person.jackie
+    to: not_home
+    for:
+      minutes: 10
+  conditions:
+  - condition: state
+    entity_id: person.chris
+    state: not_home
+  - condition: state
+    entity_id: person.jackie
+    state: not_home
+  - condition: template
+    value_template: "{{ states.light | selectattr('state','eq','on')\n   | rejectattr('entity_id','in',['light.bambu_printer_chamber_light','light.home_assistant_connect_zwa_2_led'])\n\
+      \   | list | count > 0 }}"
+  actions:
+  - variables:
+      lights_on: "{{ states.light | selectattr('state','eq','on')\n   | rejectattr('entity_id','in',['light.bambu_printer_chamber_light','light.home_assistant_connect_zwa_2_led'])\n\
+        \   | map(attribute='entity_id') | list }}"
+      rooms_on: "{{ states.light | selectattr('state','eq','on') | selectattr('attributes.is_hue_group','defined')\n\
+        \   | map(attribute='name') | join(', ') or 'some lights' }}"
+      someone_detected: "{{ ['binary_sensor.presence_multi_sensor_fp300_occupancy',\n    'binary_sensor.presence_multi_sensor_fp300_occupancy_2',\n\
+        \    'binary_sensor.kitchen_dining_presence_sensor_presence_sensor_1',\n    'binary_sensor.kitchen_dining_presence_sensor_presence_sensor_2',\n\
+        \    'binary_sensor.my_ecobee_occupancy', 'binary_sensor.bedroom_occupancy',\n    'binary_sensor.office_occupancy',\
+        \ 'binary_sensor.guest_occupancy',\n    'binary_sensor.eve_motion_20eby9901_occupancy_3',\n    'binary_sensor.hue_motion_sensor_1_motion']\
+        \ | select('is_state','on') | list | count > 0 }}"
+  - choose:
+    - conditions: '{{ not someone_detected }}'
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: '{{ lights_on }}'
+      - repeat:
+          for_each:
+          - mobile_app_chris_iphone
+          - mobile_app_jacquelyns_iphone
+          sequence:
+          - action: notify.{{ repeat.item }}
+            data:
+              title: Lights turned off
+              message: Everyone's away, so I turned off {{ rooms_on }}.
+              data:
+                tag: away-lights
+    default:
+    - repeat:
+        for_each:
+        - mobile_app_chris_iphone
+        - mobile_app_jacquelyns_iphone
+        sequence:
+        - action: notify.{{ repeat.item }}
+          data:
+            title: Lights left on
+            message: Everyone's away but {{ rooms_on }} are on, and a presence sensor still sees movement (pets?).
+              Turn them off?
+            data:
+              tag: away-lights
+              actions:
+              - action: AWAY_LIGHTS_OFF
+                title: Turn them off
+  mode: single
+- id: '1788479928048'
+  alias: Wine Fridge Door Left Open
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.eve_door_20ebn9901_door
+    to: 'on'
+    for:
+      minutes: 5
+  conditions: []
+  actions:
+  - action: notify.mobile_app_chris_iphone
+    data:
+      title: Wine Fridge Door Open
+      message: The wine fridge door has been open for 5 minutes.
+  - action: notify.mobile_app_jacquelyns_iphone
+    data:
+      title: Wine Fridge Door Open
+      message: The wine fridge door has been open for 5 minutes.
+  mode: single
+- id: '1789010420472'
+  alias: Cat Water Fountain - Low Water Alert
+  description: Notify when pump power draw indicates the fountain is running low or dry
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.cat_water_fountain_low_water
+    to: 'on'
+    for:
+      minutes: 5
+  conditions: []
+  actions:
+  - action: notify.mobile_app_chris_iphone
+    data:
+      title: Cat Water Fountain
+      message: Water level looks low. Pump power draw has been elevated for 5+ minutes, suggesting it is running
+        dry. Time for a refill.
+  - action: notify.mobile_app_jacquelyns_iphone
+    data:
+      title: Cat Water Fountain
+      message: Water level looks low. Pump power draw has been elevated for 5+ minutes, suggesting it is running
+        dry. Time for a refill.
+  mode: single
+- id: '1789500000002'
+  alias: Host Status Alert (containers, updates, backups)
+  description: Pushes when the host health/update/backup status files report a problem, and again when it clears
+  triggers:
+  - trigger: state
+    entity_id:
+    - sensor.host_container_health
+    - sensor.host_docker_updates
+    - sensor.host_backup_status
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.to_state.state not in [''unavailable'', ''unknown''] and trigger.from_state.state
+      not in [''unavailable'', ''unknown''] or trigger.from_state.state in [''unavailable'', ''unknown''] and (trigger.to_state.state
+      | lower) is search(''problem|available|stale'') }}'
+  actions:
+  - variables:
+      now_bad: '{{ (trigger.to_state.state | lower) is search(''problem|updates available|stale'') }}'
+      was_bad: '{{ (trigger.from_state.state | lower) is search(''problem|updates available|stale'') }}'
+      label: '{{ trigger.to_state.name }}'
+  - choose:
+    - conditions: '{{ now_bad }}'
+      sequence:
+      - action: notify.mobile_app_chris_iphone
+        data:
+          title: 'Home server: {{ label }}'
+          message: '{{ trigger.to_state.state }}'
+          data:
+            tag: host-status-{{ trigger.entity_id }}
+    - conditions: '{{ was_bad and not now_bad }}'
+      sequence:
+      - action: notify.mobile_app_chris_iphone
+        data:
+          title: 'Home server: {{ label }} resolved'
+          message: '{{ trigger.to_state.state }}'
+          data:
+            tag: host-status-{{ trigger.entity_id }}
+  mode: queued
+- id: '1789500000003'
+  alias: Network Dependency Down (Thread border routers, hubs, Pi, router)
+  description: Pushes when a Thread border router or key hub stops answering ping. Border routers alert after 3
+    min, others after 5.
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.thread_border_router_living_room_apple_tv
+    - binary_sensor.thread_border_router_master_bathroom_homepod
+    to: 'off'
+    for: 00:03:00
+    id: border
+  - trigger: state
+    entity_id:
+    - binary_sensor.hue_bridge_reachable
+    - binary_sensor.starling_hub_reachable
+    - binary_sensor.magicmirror_pi_reachable
+    - binary_sensor.router_reachable
+    to: 'off'
+    for: 00:05:00
+    id: other
+  actions:
+  - action: notify.mobile_app_chris_iphone
+    data:
+      title: '{{ ''Thread border router offline'' if trigger.id == ''border'' else ''Device offline'' }}'
+      message: '{{ trigger.to_state.name }} has not answered ping for {{ ''3'' if trigger.id == ''border'' else
+        ''5'' }}+ minutes.{{ '' Matter/Thread devices may drop; the fix is a simultaneous power-cycle of all border
+        routers.'' if trigger.id == ''border'' else '''' }}'
+      data:
+        tag: net-down-{{ trigger.entity_id }}
+  mode: queued
+- id: front_door_unlocked_at_night
+  alias: Front Door - Unlocked at night reminder
+  description: At 23:00, or if it is left unlocked 10 min between 23:00 and 06:00, push to both phones with a Lock
+    it button.
+  triggers:
+  - trigger: time
+    at: '23:00:00'
+  - trigger: state
+    entity_id: lock.front_door_2
+    to: unlocked
+    for:
+      minutes: 10
+  conditions:
+  - condition: state
+    entity_id: lock.front_door_2
+    state: unlocked
+  - condition: time
+    after: '22:59:00'
+    before: 06:00:00
+  actions:
+  - repeat:
+      for_each:
+      - mobile_app_chris_iphone
+      - mobile_app_jacquelyns_iphone
+      sequence:
+      - action: notify.{{ repeat.item }}
+        data:
+          title: Front door is unlocked
+          message: The front door is still unlocked.
+          data:
+            tag: front-door-unlocked
+            actions:
+            - action: LOCK_FRONT_DOOR
+              title: Lock it
+  mode: single
+- id: notification_action_handler
+  alias: Notification buttons - Lock front door / turn off lights
+  description: Handles the buttons on the front door and away-lights notifications.
+  triggers:
+  - trigger: event
+    event_type: mobile_app_notification_action
+    event_data:
+      action: LOCK_FRONT_DOOR
+    id: lock
+  - trigger: event
+    event_type: mobile_app_notification_action
+    event_data:
+      action: AWAY_LIGHTS_OFF
+    id: lights
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: lock
+      sequence:
+      - action: lock.lock
+        target:
+          entity_id: lock.front_door_2
+      - action: notify.mobile_app_chris_iphone
+        data:
+          message: clear_notification
+          data:
+            tag: front-door-unlocked
+      - action: notify.mobile_app_jacquelyns_iphone
+        data:
+          message: clear_notification
+          data:
+            tag: front-door-unlocked
+    - conditions:
+      - condition: trigger
+        id: lights
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: "{{ states.light | selectattr('state','eq','on')\n   | rejectattr('entity_id','in',['light.bambu_printer_chamber_light','light.home_assistant_connect_zwa_2_led'])\n\
+            \   | map(attribute='entity_id') | list }}"
+  mode: queued
+- id: printer_print_status
+  alias: 3D Printer - Print finished / failed / error
+  description: Push to both phones when a Bambu print finishes, fails, or raises an HMS error. Silent (no sound)
+    between 22:00 and 07:00.
+  triggers:
+  - trigger: state
+    entity_id: sensor.bambu_printer_print_status
+    from: running
+    to: finish
+    id: finish
+  - trigger: state
+    entity_id: sensor.bambu_printer_print_status
+    to: failed
+    id: failed
+  - trigger: state
+    entity_id: binary_sensor.bambu_printer_hms_errors
+    from: 'off'
+    to: 'on'
+    id: hms
+  actions:
+  - variables:
+      task: '{{ states(''sensor.bambu_printer_task_name'') }}'
+      title: '{{ {''finish'': ''Print finished'', ''failed'': ''Print failed'', ''hms'': ''Printer needs attention''}[trigger.id]
+        }}'
+      message: '{% if trigger.id == ''finish'' %}"{{ task }}" is done. {% elif trigger.id == ''failed'' %}"{{ task
+        }}" failed at {{ states(''sensor.bambu_printer_print_progress'') }}%. {% else %}The printer reported an
+        HMS error while on "{{ task }}". Check Bambu Handy.{% endif %}'
+      quiet: '{{ now().hour >= 22 or now().hour < 7 }}'
+  - repeat:
+      for_each:
+      - mobile_app_chris_iphone
+      - mobile_app_jacquelyns_iphone
+      sequence:
+      - action: notify.{{ repeat.item }}
+        data:
+          title: '{{ title }}'
+          message: '{{ message }}'
+          data:
+            tag: bambu-printer
+            image: /api/camera_proxy/camera.bambu_printer_camera
+            push:
+              interruption-level: '{{ ''passive'' if quiet else ''active'' }}'
+  mode: queued
+- id: pet_feeder_problem
+  alias: Pet Feeders - Low food or dispenser problem
+  description: Push to both phones when Onyx's or Ellie's feeder reports low food, a jam, or a lid/rotor problem
+    for 10+ min.
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.onyxs_feeder_food_status
+    - binary_sensor.ellies_feeder_food_status
+    - binary_sensor.dining_room_ellies_feeder_left_food_status
+    - binary_sensor.dining_room_ellies_feeder_right_food_status
+    to: 'on'
+    for:
+      minutes: 10
+    id: low
+  - trigger: state
+    entity_id:
+    - binary_sensor.onyxs_feeder_food_dispenser
+    - binary_sensor.ellies_feeder_food_dispenser
+    - binary_sensor.dining_room_onyxs_feeder_rotor_status
+    - binary_sensor.onyxs_feeder_lid_status
+    to: 'on'
+    for:
+      minutes: 10
+    id: problem
+  actions:
+  - repeat:
+      for_each:
+      - mobile_app_chris_iphone
+      - mobile_app_jacquelyns_iphone
+      sequence:
+      - action: notify.{{ repeat.item }}
+        data:
+          title: '{{ ''Feeder food low'' if trigger.id == ''low'' else ''Feeder problem'' }}'
+          message: "{{ trigger.to_state.name }}: {{ 'running low on food, time to refill.' if trigger.id == 'low'\n\
+            \   else 'reports a problem (possible jam or blockage). Check the feeder.' }}"
+          data:
+            tag: feeder-{{ trigger.entity_id }}
+  mode: queued

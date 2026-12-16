@@ -78,7 +78,7 @@
     21:30 70% warm, 21:30 to sunrise only light.bed_lightstrip at 1%.
   triggers:
   - trigger: state
-    entity_id: binary_sensor.eve_motion_20eby9901_occupancy
+    entity_id: binary_sensor.hue_motion_sensor_2_motion
     to: 'on'
   - trigger: state
     entity_id: binary_sensor.guest_occupancy
@@ -129,7 +129,7 @@
     fires while someone is detected.
   triggers:
   - trigger: state
-    entity_id: binary_sensor.eve_motion_20eby9901_occupancy
+    entity_id: binary_sensor.hue_motion_sensor_2_motion
     to: 'off'
     for:
       minutes: 5
@@ -152,7 +152,7 @@
   - condition: not
     conditions:
     - condition: state
-      entity_id: binary_sensor.eve_motion_20eby9901_occupancy
+      entity_id: binary_sensor.hue_motion_sensor_2_motion
       state: 'on'
     - condition: state
       entity_id: binary_sensor.guest_occupancy
@@ -793,7 +793,7 @@
       someone_detected: "{{ ['binary_sensor.presence_multi_sensor_fp300_occupancy',\n    'binary_sensor.presence_multi_sensor_fp300_occupancy_2',\n\
         \    'binary_sensor.kitchen_dining_presence_sensor_presence_sensor_1',\n    'binary_sensor.kitchen_dining_presence_sensor_presence_sensor_2',\n\
         \    'binary_sensor.my_ecobee_occupancy', 'binary_sensor.bedroom_occupancy',\n    'binary_sensor.office_occupancy',\
-        \ 'binary_sensor.guest_occupancy',\n    'binary_sensor.eve_motion_20eby9901_occupancy_3',\n    'binary_sensor.hue_motion_sensor_1_motion']\
+        \ 'binary_sensor.guest_occupancy',\n    'binary_sensor.eve_motion_20eby9901_occupancy_3',\n    'binary_sensor.hue_motion_sensor_1_motion',\n    'binary_sensor.hue_motion_sensor_2_motion']\
         \ | select('is_state','on') | list | count > 0 }}"
   - choose:
     - conditions: '{{ not someone_detected }}'
@@ -1098,3 +1098,93 @@
           data:
             tag: feeder-{{ trigger.entity_id }}
   mode: queued
+- id: hallway_lights_on
+  alias: Hallway - Turn on lights with living room / guest rooms motion
+  description: The hallway leads to the living room, guest bathroom and guest bedroom, so motion in any of them
+    lights it. Only acts when the hallway is dark. Day 100%, sunset to 21:30 70% warm, 21:30 to sunrise 10%.
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.my_ecobee_occupancy
+    - binary_sensor.eve_motion_20eby9901_occupancy_3
+    - binary_sensor.hue_motion_sensor_2_motion
+    - binary_sensor.guest_occupancy
+    to: 'on'
+  conditions:
+  - condition: state
+    entity_id:
+    - light.hallway
+    state: 'off'
+  actions:
+  - choose:
+    - conditions:
+      - condition: or
+        conditions:
+        - condition: time
+          after: '21:30:00'
+        - condition: sun
+          before: sunrise
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.hallway
+        data:
+          brightness_pct: 10
+          color_temp_kelvin: 2200
+    - conditions:
+      - condition: sun
+        after: sunset
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.hallway
+        data:
+          brightness_pct: 70
+          color_temp_kelvin: 2700
+    default:
+    - action: light.turn_on
+      target:
+        entity_id: light.hallway
+      data:
+        brightness_pct: 100
+        color_temp_kelvin: 4000
+  mode: single
+- id: hallway_lights_off
+  alias: Hallway - Turn off lights when living room / guest rooms are clear
+  description: Turns the hallway off 5 min after all of the living room, guest bathroom and guest bedroom sensors
+    clear. The 15-min trigger is only a safety net and never fires while someone is detected.
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.my_ecobee_occupancy
+    - binary_sensor.eve_motion_20eby9901_occupancy_3
+    - binary_sensor.hue_motion_sensor_2_motion
+    - binary_sensor.guest_occupancy
+    to: 'off'
+    for:
+      minutes: 5
+  - trigger: state
+    entity_id: light.hallway
+    to: 'on'
+    for:
+      minutes: 15
+  conditions:
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: binary_sensor.my_ecobee_occupancy
+      state: 'on'
+    - condition: state
+      entity_id: binary_sensor.eve_motion_20eby9901_occupancy_3
+      state: 'on'
+    - condition: state
+      entity_id: binary_sensor.hue_motion_sensor_2_motion
+      state: 'on'
+    - condition: state
+      entity_id: binary_sensor.guest_occupancy
+      state: 'on'
+  actions:
+  - action: light.turn_off
+    target:
+      entity_id: light.hallway
+  mode: single
