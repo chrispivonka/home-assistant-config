@@ -764,7 +764,7 @@
 - id: '1788390608848'
   alias: Away - Turn off lights when everyone leaves
   description: '10 min after Chris and Jackie are both away, turn off every light that is on (except the printer
-    chamber light and the ZWA-2 LED) and say which ones. Safety check: if any indoor presence sensor still detects
+    chamber light, the ZWA-2 LED and the outdoor Christmas lights) and say which ones. Safety check: if any indoor presence sensor still detects
     someone, it only asks first, with a "Turn them off" button.'
   triggers:
   - trigger: state
@@ -782,11 +782,11 @@
     entity_id: person.jackie
     state: not_home
   - condition: template
-    value_template: "{{ states.light | selectattr('state','eq','on')\n   | rejectattr('entity_id','in',['light.bambu_printer_chamber_light','light.home_assistant_connect_zwa_2_led'])\n\
+    value_template: "{{ states.light | selectattr('state','eq','on')\n   | rejectattr('entity_id','in',['light.bambu_printer_chamber_light','light.home_assistant_connect_zwa_2_led','light.festavia_string_lights_1'])\n\
       \   | list | count > 0 }}"
   actions:
   - variables:
-      lights_on: "{{ states.light | selectattr('state','eq','on')\n   | rejectattr('entity_id','in',['light.bambu_printer_chamber_light','light.home_assistant_connect_zwa_2_led'])\n\
+      lights_on: "{{ states.light | selectattr('state','eq','on')\n   | rejectattr('entity_id','in',['light.bambu_printer_chamber_light','light.home_assistant_connect_zwa_2_led','light.festavia_string_lights_1'])\n\
         \   | map(attribute='entity_id') | list }}"
       rooms_on: "{{ states.light | selectattr('state','eq','on') | selectattr('attributes.is_hue_group','defined')\n\
         \   | map(attribute='name') | join(', ') or 'some lights' }}"
@@ -1013,7 +1013,7 @@
       sequence:
       - action: light.turn_off
         target:
-          entity_id: "{{ states.light | selectattr('state','eq','on')\n   | rejectattr('entity_id','in',['light.bambu_printer_chamber_light','light.home_assistant_connect_zwa_2_led'])\n\
+          entity_id: "{{ states.light | selectattr('state','eq','on')\n   | rejectattr('entity_id','in',['light.bambu_printer_chamber_light','light.home_assistant_connect_zwa_2_led','light.festavia_string_lights_1'])\n\
             \   | map(attribute='entity_id') | list }}"
   mode: queued
 - id: printer_print_status
@@ -1187,4 +1187,75 @@
   - action: light.turn_off
     target:
       entity_id: light.hallway
+  mode: single
+- id: christmas_lights_schedule
+  alias: Christmas Lights - On at sunset, off at midnight
+  description: Turns the tree (living room plug) and the outdoor Festavia string on at sunset and off at midnight.
+    The outdoor string is set to alternating red / green / warm gold segments. Also catches up after a Home
+    Assistant restart, so the lights end up in the right state for the time of day.
+  triggers:
+  - trigger: sun
+    event: sunset
+    id: 'on'
+  - trigger: time
+    at: '00:00:00'
+    id: 'off'
+  - trigger: homeassistant
+    event: start
+    id: restart
+  conditions: []
+  actions:
+  - variables:
+      lights:
+      - switch.christmas_tree
+      - light.festavia_string_lights_1
+      should_be_on: >-
+        {{ trigger.id == 'on' or (trigger.id == 'restart' and is_state('sun.sun', 'below_horizon')
+           and now().hour >= 12) }}
+  - choose:
+    - conditions: '{{ should_be_on }}'
+      sequence:
+      - action: homeassistant.turn_on
+        target:
+          entity_id: '{{ lights }}'
+      - action: script.christmas_lights_outdoor_colors
+    - conditions: "{{ trigger.id == 'off' }}"
+      sequence:
+      - action: homeassistant.turn_off
+        target:
+          entity_id: '{{ lights }}'
+  mode: single
+- id: christmas_lights_alternate_sparkle
+  alias: Christmas Lights - Swap red/green segments
+  description: Every 3 minutes, swaps the outdoor Festavia string's alternating red and green segments. Only runs
+    while the string is on and showing the red/green pattern, so picking another look in the Hue app stops it.
+  triggers:
+  - trigger: time_pattern
+    minutes: /3
+  conditions:
+  - condition: state
+    entity_id: light.festavia_string_lights_1
+    state: 'on'
+  - condition: template
+    value_template: >-
+      {% set a = state_attr('light.festavia_string_lights_1_segment_1', 'rgb_color') or [0, 0, 0] %}
+      {% set b = state_attr('light.festavia_string_lights_1_segment_2', 'rgb_color') or [0, 0, 0] %}
+      {{ is_state_attr('light.festavia_string_lights_1', 'effect', 'off')
+         and ((a[0] > 200 and a[1] < 80 and b[1] > 200 and b[0] < 80)
+           or (a[1] > 200 and a[0] < 80 and b[0] > 200 and b[1] < 80)) }}
+  actions:
+  - variables:
+      seg1_red: "{{ (state_attr('light.festavia_string_lights_1_segment_1', 'rgb_color') or [0, 0, 0])[0] > 200 }}"
+      odd: [light.festavia_string_lights_1_segment_1, light.festavia_string_lights_1_segment_3, light.festavia_string_lights_1_segment_5]
+      even: [light.festavia_string_lights_1_segment_2, light.festavia_string_lights_1_segment_4]
+  - action: light.turn_on
+    target:
+      entity_id: '{{ odd }}'
+    data:
+      rgb_color: "{{ [0, 255, 40] if seg1_red else [255, 0, 0] }}"
+  - action: light.turn_on
+    target:
+      entity_id: '{{ even }}'
+    data:
+      rgb_color: "{{ [255, 0, 0] if seg1_red else [0, 255, 40] }}"
   mode: single
